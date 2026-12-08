@@ -1,7 +1,7 @@
 # Pelican Panel Integration for IntelliJ (unofficial)
 
 Work with game servers on a [Pelican Panel](https://pelican.dev) directly from IntelliJ-based IDEs.
-This plugin is not affiliated with or endorsed by the Pelican project.
+This plugin is not affiliated with or endorsed by the Pelican project. It requires the [intellij-open plugin](https://pelican.dev/plugins/intellij-open) inside the panel.
 
 ## Features
 
@@ -27,18 +27,6 @@ Panels and keys are managed under **Settings → Tools → Pelican Panel**. API 
 Opened files are cached locally and uploaded when you save. By default, only an explicit save
 (⌘S / Ctrl+S) uploads; the IDE's auto-save skips server files. If a file was changed on the server
 in the meantime, you are asked whether to overwrite it or compare the versions first.
-
-## Requirements
-
-- IntelliJ-based IDE, build 263 (2026.3) or newer
-- A Pelican Panel reachable over HTTPS (plain HTTP is only allowed for `localhost`)
-
-## Building
-
-```sh
-./gradlew buildPlugin   # plugin ZIP in build/distributions
-./gradlew runIde        # start a sandbox IDE with the plugin
-```
 
 ## License
 
