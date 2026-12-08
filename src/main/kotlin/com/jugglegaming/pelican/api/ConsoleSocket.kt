@@ -71,7 +71,6 @@ class ConsoleSocket(
     private suspend fun runOnce(): String {
         val credentials = client.websocket(serverUuid)
         return suspendCancellableCoroutine { cont ->
-            // WebSocket.abort() does not notify the listener, so every way a connection can end goes through here.
             val ended = AtomicBoolean(false)
             val finish = { reason: String -> if (ended.compareAndSet(false, true)) cont.resume(reason) }
             endConnection = finish
