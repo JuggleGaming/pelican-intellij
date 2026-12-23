@@ -15,6 +15,14 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <h3>1.0.3</h3>
+    <ul>
+      <li>"Open in IntelliJ" now uses the shared /open-in-ide/exchange endpoint</li>
+    </ul>
+    <h3>1.0.2</h3>
+    <ul>
+      <li>Fixed: servers no longer show up twice in the server chooser</li>
+    </ul>
     <h3>1.0.1</h3>
     <ul>
       <li>Fixed: the server console no longer stays disconnected after its token expires</li>

@@ -134,6 +134,9 @@ class PelicanClient(panelUrl: String, private val apiKey: String) {
     }
 
     companion object {
+        private const val EXCHANGE_PATH = "/open-in-ide/exchange"
+        private const val LEGACY_EXCHANGE_PATH = "/api/intellij-open/exchange"
+
         internal val http: HttpClient = HttpClient.newBuilder()
             .version(HttpClient.Version.HTTP_1_1)
             .connectTimeout(Duration.ofSeconds(10))
@@ -154,15 +157,19 @@ class PelicanClient(panelUrl: String, private val apiKey: String) {
 
         fun exchange(panelUrl: String, code: String): ExchangeResult {
             val base = normalizePanelUrl(panelUrl)
-            val response = http.send(
-                HttpRequest.newBuilder(URI("$base/api/intellij-open/exchange"))
+            val body = json("code" to code, "device" to deviceName())
+            fun post(path: String): HttpResponse<ByteArray> = http.send(
+                HttpRequest.newBuilder(URI("$base$path"))
                     .timeout(Duration.ofSeconds(30))
                     .header("Accept", "application/json")
                     .header("Content-Type", "application/json")
-                    .POST(HttpRequest.BodyPublishers.ofByteArray(json("code" to code, "device" to deviceName())))
+                    .POST(HttpRequest.BodyPublishers.ofByteArray(body))
                     .build(),
                 HttpResponse.BodyHandlers.ofByteArray(),
             )
+            var response = post(EXCHANGE_PATH)
+            // Panels with an older panel plugin only know the legacy route.
+            if (response.statusCode() == 404) response = post(LEGACY_EXCHANGE_PATH)
             check(response, "exchange")
             val json = parse(response.body())
             return ExchangeResult(
