@@ -28,6 +28,7 @@ class ServerChooserDialog(private val project: Project?, preselectPanel: String?
     private val serverModel = DefaultListModel<ServerInfo>()
     private val serverList = JBList(serverModel)
     private val statusText = serverList.emptyText
+    private var loadRequest = 0
 
     val selectedPanel: String? get() = panelCombo.selectedItem as? String
     val selectedServer: ServerInfo? get() = serverList.selectedValue
@@ -86,12 +87,15 @@ class ServerChooserDialog(private val project: Project?, preselectPanel: String?
 
     private fun loadServers() {
         val panelUrl = selectedPanel ?: return
+        val request = ++loadRequest
         serverModel.clear()
         statusText.text = "Loading servers…"
         ApplicationManager.getApplication().executeOnPooledThread {
             val result = runCatching { PanelStore.getInstance().client(panelUrl)?.servers() ?: error("No API key stored") }
             ApplicationManager.getApplication().invokeLater({
-                if (selectedPanel != panelUrl) return@invokeLater
+                // Only the newest request may fill the list; older ones would add the servers a second time.
+                if (request != loadRequest || selectedPanel != panelUrl) return@invokeLater
+                serverModel.clear()
                 result.onSuccess { servers ->
                     servers.forEach(serverModel::addElement)
                     statusText.text = "No servers on this panel."
